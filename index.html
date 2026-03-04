@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajo - Daily Money Contribution</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link id="heading-font-link" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link id="body-font-link" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        },
+                        neutral: {
+                            50: '#fafafa',
+                            100: '#f5f5f5',
+                            200: '#e5e5e5',
+                            300: '#d4d4d4',
+                            400: '#a3a3a3',
+                            500: '#737373',
+                            600: '#525252',
+                            700: '#404040',
+                            800: '#262626',
+                            900: '#171717',
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['var(--font-heading-name)', 'sans-serif'],
+                        body: ['var(--font-body-name)', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        small: 'var(--radius-small)',
+                        large: 'var(--radius-large)',
+                    },
+                    boxShadow: {
+                        custom: 'var(--shadow-custom)',
+                        'custom-hover': 'var(--shadow-custom-hover)',
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --font-heading-name: 'Outfit';
+            --font-body-name: 'Inter';
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --letter-spacing-heading: -0.02em;
+            --letter-spacing-body: 0px;
+            --space-base: 1rem;
+            --radius-small: 0.5rem;
+            --radius-large: 1.25rem;
+            --border-width: 1px;
+            --shadow-color: 124 58 237;
+            --shadow-offset-x: 0px;
+            --shadow-offset-y: 8px;
+            --shadow-blur: 30px;
+            --shadow-spread: -4px;
+            --shadow-opacity: 0.15;
+            --shadow-custom: 0 8px 30px -4px rgba(124, 58, 237, 0.15);
+            --shadow-custom-hover: 0 16px 40px -4px rgba(124, 58, 237, 0.28);
+        }
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f5f3ff; }
+        ::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c4b5fd; }
+
+        .page { display: none; opacity: 0; transition: opacity 0.4s ease; }
+        .page.active { display: block; opacity: 1; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+        .slide-in { animation: slideInUp 0.5s ease forwards; }
+        .shimmer-bg {
+            background: linear-gradient(90deg, #ede9fe 25%, #ddd6fe 50%, #ede9fe 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        .gradient-card {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #5b21b6 100%);
+        }
+        .gradient-card-2 {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        .nav-item.active-nav { color: #7c3aed; background: #f5f3ff; }
+        .nav-item.active-nav i { color: #7c3aed; }
+
+        input:focus { outline: none; }
+        .input-field {
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 40;
+        }
+        .sidebar-overlay.open { display: block; }
+
+        @media (max-width: 1023px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100%;
+                z-index: 50;
+                transition: left 0.3s ease;
+            }
+            .sidebar.open { left: 0; }
+        }
+    </style>
+</head>
+<body class="font-body bg-neutral-50 text-neutral-800 antialiased" style="height: auto; min-height: 100%;">
+
+<!-- ===================== SIGN IN PAGE ===================== -->
+<div id="page-signin" class="page active">
+    <div class="min-h-screen flex">
+        <!-- Left Panel -->
+        <div class="hidden lg:flex lg:w-1/2 gradient-card relative overflow-hidden flex-col justify-between p-12">
+            <div class="absolute inset-0 opacity-10">
+                <div class="absolute top-20 left-20 w-64 h-64 rounded-full border-2 border-white"></div>
+                <div class="absolute top-40 left-40 w-96 h-96 rounded-full border border-white"></div>
+                <div class="absolute bottom-20 right-10 w-48 h-48 rounded-full border-2 border-white"></div>
+            </div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-16">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-2xl text-white">Ajo</span>
+                </div>
+                <h2 class="font-heading text-4xl font-bold text-white mb-4 leading-tight">Welcome back to your savings journey</h2>
+                <p class="text-primary-200 text-lg">Every day you save is a step closer to your goal.</p>
+            </div>
+            <!-- Floating Card -->
+            <div class="relative z-10 float-anim">
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-6 border border-white/20 max-w-sm">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="User" class="w-12 h-12 rounded-full object-cover border-2 border-white/50">
+                        <div>
+                            <p class="font-bold text-white">Sarah Jenkins</p>
+                            <p class="text-primary-200 text-sm">Saved $5,000 in 6 months 🎉</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-white/20 rounded-full h-2 mb-2">
+                        <div class="bg-white h-2 rounded-full w-4/5"></div>
+                    </div>
+                    <p class="text-primary-100 text-sm">80% of annual goal reached</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white">
+            <div class="w-full max-w-md slide-in">
+                <!-- Mobile Logo -->
+                <div class="flex items-center gap-2 mb-8 lg:hidden">
+                    <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-xl text-primary-900">Ajo</span>
+                </div>
+
+                <h1 class="font-heading text-3xl font-bold text-neutral-900 mb-2">Sign in to your account</h1>
+                <p class="text-neutral-500 mb-8">Don't have an account? <button onclick="showPage('signup')" class="text-primary-600 font-semibold hover:text-primary-700 transition-colors">Create one</button></p>
+
+                <form onsubmit="handleSignin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400"></i>
+                            <input type="email" placeholder="you@example.com" class="input-field w-full pl-12 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-medium text-neutral-700">Password</label>
+                            <a href="#" class="text-sm text-primary-600 hover:text-primary-700 font-medium">Forgot password?</a>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400"></i>
+                            <input type="password" id="signin-password" placeholder="Enter your password" class="input-field w-full pl-12 pr-12 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                            <button type="button" onclick="togglePassword('signin-password', 'eye-signin')" class="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+                                <i id="eye-signin" data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="remember" class="w-4 h-4 accent-primary-600 rounded">
+                        <label for="remember" class="text-sm text-neutral-600">Remember me for 30 days</label>
+                    </div>
+                    <button type="submit" class="w-full bg-primary-600 text-white py-4 rounded-large font-semibold text-base hover:bg-primary-700 transition-all shadow-custom hover:shadow-custom-hover transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        Sign In
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+
+                <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-neutral-200"></div></div>
+                    <div class="relative flex justify-center"><span class="bg-white px-4 text-sm text-neutral-400">or continue with</span></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="flex items-center justify-center gap-3 py-3 px-4 rounded-large border border-neutral-200 hover:bg-neutral-50 transition-colors text-sm font-medium text-neutral-700">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5">
+                        Google
+                    </button>
+                    <button class="flex items-center justify-center gap-3 py-3 px-4 rounded-large border border-neutral-200 hover:bg-neutral-50 transition-colors text-sm font-medium text-neutral-700">
+                        <img src="https://www.svgrepo.com/show/448234/apple.svg" alt="Apple" class="w-5 h-5">
+                        Apple
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== SIGN UP PAGE ===================== -->
+<div id="page-signup" class="page">
+    <div class="min-h-screen flex">
+        <!-- Left Panel -->
+        <div class="hidden lg:flex lg:w-1/2 gradient-card-2 relative overflow-hidden flex-col justify-between p-12">
+            <div class="absolute inset-0 opacity-10">
+                <div class="absolute top-20 right-20 w-64 h-64 rounded-full border-2 border-white"></div>
+                <div class="absolute bottom-40 left-10 w-80 h-80 rounded-full border border-white"></div>
+            </div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-16">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-2xl text-white">Ajo</span>
+                </div>
+                <h2 class="font-heading text-4xl font-bold text-white mb-4 leading-tight">Start your daily savings habit today</h2>
+                <p class="text-primary-200 text-lg mb-10">Join 50,000+ users building financial freedom one day at a time.</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 text-white">
+                        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="check" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-primary-100">Set your own daily contribution amount</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-white">
+                        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="check" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-primary-100">Withdraw or grow your savings anytime</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-white">
+                        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="check" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-primary-100">Zero hidden fees, full transparency</span>
+                    </div>
+                </div>
+            </div>
+            <div class="relative z-10">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-white/15 rounded-xl p-4 text-center border border-white/20">
+                        <p class="font-bold text-2xl text-white">$2M+</p>
+                        <p class="text-primary-200 text-xs mt-1">Total Saved</p>
+                    </div>
+                    <div class="bg-white/15 rounded-xl p-4 text-center border border-white/20">
+                        <p class="font-bold text-2xl text-white">50k+</p>
+                        <p class="text-primary-200 text-xs mt-1">Active Users</p>
+                    </div>
+                    <div class="bg-white/15 rounded-xl p-4 text-center border border-white/20">
+                        <p class="font-bold text-2xl text-white">12%</p>
+                        <p class="text-primary-200 text-xs mt-1">Avg Growth</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white overflow-y-auto">
+            <div class="w-full max-w-md slide-in py-8">
+                <div class="flex items-center gap-2 mb-8 lg:hidden">
+                    <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-xl text-primary-900">Ajo</span>
+                </div>
+
+                <h1 class="font-heading text-3xl font-bold text-neutral-900 mb-2">Create your account</h1>
+                <p class="text-neutral-500 mb-8">Already have an account? <button onclick="showPage('signin')" class="text-primary-600 font-semibold hover:text-primary-700 transition-colors">Sign in</button></p>
+
+                <form onsubmit="handleSignup(event)" class="space-y-5">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-2">First Name</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400"></i>
+                                <input type="text" placeholder="John" class="input-field w-full pl-11 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 mb-2">Last Name</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400"></i>
+                                <input type="text" placeholder="Doe" class="input-field w-full pl-11 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400"></i>
+                            <input type="email" placeholder="you@example.com" class="input-field w-full pl-12 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Phone Number</label>
+                        <div class="relative">
+                            <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400"></i>
+                            <input type="tel" placeholder="+1 (555) 000-0000" class="input-field w-full pl-12 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Daily Contribution Goal</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-medium text-sm">$</span>
+                            <input type="number" placeholder="50" min="1" class="input-field w-full pl-8 pr-4 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400"></i>
+                            <input type="password" id="signup-password" placeholder="Create a strong password" class="input-field w-full pl-12 pr-12 py-3.5 rounded-large border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm">
+                            <button type="button" onclick="togglePassword('signup-password', 'eye-signup')" class="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+                                <i id="eye-signup" data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 flex gap-1">
+                            <div class="h-1 flex-1 rounded-full bg-red-300"></div>
+                            <div class="h-1 flex-1 rounded-full bg-yellow-300"></div>
+                            <div class="h-1 flex-1 rounded-full bg-neutral-200"></div>
+                            <div class="h-1 flex-1 rounded-full bg-neutral-200"></div>
+                        </div>
+                        <p class="text-xs text-neutral-400 mt-1">Use 8+ characters with letters, numbers & symbols</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" id="terms" class="w-4 h-4 mt-0.5 accent-primary-600 rounded flex-shrink-0">
+                        <label for="terms" class="text-sm text-neutral-600">I agree to the <a href="#" class="text-primary-600 font-medium">Terms of Service</a> and <a href="#" class="text-primary-600 font-medium">Privacy Policy</a></label>
+                    </div>
+                    <button type="submit" class="w-full bg-primary-600 text-white py-4 rounded-large font-semibold text-base hover:bg-primary-700 transition-all shadow-custom hover:shadow-custom-hover transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        Create Account
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== DASHBOARD PAGE ===================== -->
+<div id="page-dashboard" class="page">
+    <div class="flex" style="height: auto; min-height: 100vh;">
+        <!-- Sidebar Overlay -->
+        <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar w-72 bg-white border-r border-neutral-100 flex flex-col" style="min-height: 100vh;">
+            <div class="p-6 border-b border-neutral-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-xl text-primary-900">Ajo</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-3 mb-3">Main Menu</p>
+                <button onclick="setActiveNav(this); showPage('dashboard')" class="nav-item active-nav w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Dashboard
+                </button>
+                <button onclick="setActiveNav(this); showPage('history')" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    Saving History
+                </button>
+                <button onclick="setActiveNav(this)" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="target" class="w-5 h-5"></i>
+                    Goals
+                </button>
+                <button onclick="setActiveNav(this)" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    Analytics
+                </button>
+                <button onclick="setActiveNav(this)" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    Community
+                </button>
+
+                <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-3 mb-3 mt-6">Account</p>
+                <button onclick="setActiveNav(this)" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    Settings
+                </button>
+                <button onclick="setActiveNav(this)" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    Help & Support
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-neutral-100">
+                <div class="flex items-center gap-3 p-3 rounded-large hover:bg-neutral-50 cursor-pointer transition-colors">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-primary-100">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-neutral-900 truncate">Sarah Jenkins</p>
+                        <p class="text-xs text-neutral-500 truncate">sarah@example.com</p>
+                    </div>
+                    <button onclick="showPage('signin')" title="Sign Out">
+                        <i data-lucide="log-out" class="w-4 h-4 text-neutral-400 hover:text-red-500 transition-colors"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col bg-neutral-50 overflow-x-hidden">
+            <!-- Top Bar -->
+            <header class="bg-white border-b border-neutral-100 px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-large hover:bg-neutral-100 transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5 text-neutral-600"></i>
+                    </button>
+                    <div>
+                        <h1 class="font-heading font-bold text-xl text-neutral-900">Good morning, Sarah 👋</h1>
+                        <p class="text-xs text-neutral-500 hidden sm:block">Wednesday, October 25, 2023</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button class="relative p-2.5 rounded-large bg-neutral-50 hover:bg-neutral-100 transition-colors border border-neutral-200">
+                        <i data-lucide="bell" class="w-5 h-5 text-neutral-600"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-500 rounded-full"></span>
+                    </button>
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-primary-100 cursor-pointer">
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="p-4 sm:p-8 space-y-8">
+
+                <!-- Balance Card + Quick Stats -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Main Balance Card -->
+                    <div class="lg:col-span-2 gradient-card rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-custom" data-aos="fade-up">
+                        <div class="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4"></div>
+                        <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <p class="text-primary-200 text-sm font-medium mb-1">Total Balance</p>
+                                    <h2 class="font-heading text-4xl sm:text-5xl font-bold text-white">$2,450.00</h2>
+                                    <div class="flex items-center gap-2 mt-2">
+                                        <span class="bg-green-400/20 text-green-300 text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
+                                            <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                            +12.5%
+                                        </span>
+                                        <span class="text-primary-200 text-xs">vs last month</span>
+                                    </div>
+                                </div>
+                                <div class="bg-white/15 p-3 rounded-xl">
+                                    <i data-lucide="wallet" class="w-7 h-7 text-white"></i>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/20">
+                                <div>
+                                    <p class="text-primary-200 text-xs mb-1">Daily Goal</p>
+                                    <p class="font-bold text-white text-lg">$50.00</p>
+                                </div>
+                                <div>
+                                    <p class="text-primary-200 text-xs mb-1">This Month</p>
+                                    <p class="font-bold text-white text-lg">$1,250</p>
+                                </div>
+                                <div>
+                                    <p class="text-primary-200 text-xs mb-1">Streak</p>
+                                    <p class="font-bold text-white text-lg">🔥 12 days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-2xl p-6 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="100">
+                        <h3 class="font-heading font-bold text-neutral-900 mb-5">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button class="w-full flex items-center gap-4 p-3.5 rounded-large bg-primary-50 hover:bg-primary-100 transition-colors group">
+                                <div class="w-10 h-10 bg-primary-600 rounded-large flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="plus" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-semibold text-sm text-neutral-900">Add Funds</p>
+                                    <p class="text-xs text-neutral-500">Top up your savings</p>
+                                </div>
+                            </button>
+                            <button class="w-full flex items-center gap-4 p-3.5 rounded-large bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+                                <div class="w-10 h-10 bg-neutral-200 rounded-large flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-neutral-700"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-semibold text-sm text-neutral-900">Withdraw</p>
+                                    <p class="text-xs text-neutral-500">Transfer to bank</p>
+                                </div>
+                            </button>
+                            <button onclick="showPage('history')" class="w-full flex items-center gap-4 p-3.5 rounded-large bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+                                <div class="w-10 h-10 bg-neutral-200 rounded-large flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="history" class="w-5 h-5 text-neutral-700"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="font-semibold text-sm text-neutral-900">View History</p>
+                                    <p class="text-xs text-neutral-500">All transactions</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="0">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 bg-green-50 rounded-large flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <span class="text-xs text-green-600 font-medium bg-green-50 px-2 py-1 rounded-full">+8.2%</span>
+                        </div>
+                        <p class="text-2xl font-bold text-neutral-900 font-heading">$350</p>
+                        <p class="text-xs text-neutral-500 mt-1">Interest Earned</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="50">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 bg-primary-50 rounded-large flex items-center justify-center">
+                                <i data-lucide="calendar-check" class="w-5 h-5 text-primary-600"></i>
+                            </div>
+                            <span class="text-xs text-primary-600 font-medium bg-primary-50 px-2 py-1 rounded-full">Active</span>
+                        </div>
+                        <p class="text-2xl font-bold text-neutral-900 font-heading">49</p>
+                        <p class="text-xs text-neutral-500 mt-1">Days Saved</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 bg-orange-50 rounded-large flex items-center justify-center">
+                                <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
+                            </div>
+                            <span class="text-xs text-orange-500 font-medium bg-orange-50 px-2 py-1 rounded-full">🔥 Hot</span>
+                        </div>
+                        <p class="text-2xl font-bold text-neutral-900 font-heading">12</p>
+                        <p class="text-xs text-neutral-500 mt-1">Day Streak</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="150">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 bg-blue-50 rounded-large flex items-center justify-center">
+                                <i data-lucide="target" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <span class="text-xs text-blue-600 font-medium bg-blue-50 px-2 py-1 rounded-full">80%</span>
+                        </div>
+                        <p class="text-2xl font-bold text-neutral-900 font-heading">$500</p>
+                        <p class="text-xs text-neutral-500 mt-1">Goal Remaining</p>
+                    </div>
+                </div>
+
+                <!-- Chart + Daily Progress -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Chart -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-neutral-100 shadow-custom" data-aos="fade-up">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="font-heading font-bold text-neutral-900">Savings Overview</h3>
+                                <p class="text-xs text-neutral-500 mt-1">Monthly contribution trend</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="text-xs px-3 py-1.5 rounded-full bg-primary-600 text-white font-medium">6M</button>
+                                <button class="text-xs px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-600 font-medium hover:bg-neutral-200 transition-colors">1Y</button>
+                                <button class="text-xs px-3 py-1.5 rounded-full bg-neutral-100 text-neutral-600 font-medium hover:bg-neutral-200 transition-colors">All</button>
+                            </div>
+                        </div>
+                        <div class="h-64 overflow-hidden">
+                            <canvas id="savingsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Daily Progress -->
+                    <div class="bg-white rounded-2xl p-6 border border-neutral-100 shadow-custom" data-aos="fade-up" data-aos-delay="100">
+                        <h3 class="font-heading font-bold text-neutral-900 mb-5">Today's Progress</h3>
+                        <div class="flex flex-col items-center mb-6">
+                            <div class="relative w-36 h-36">
+                                <canvas id="progressChart"></canvas>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <p class="font-heading font-bold text-2xl text-neutral-900">75%</p>
+                                    <p class="text-xs text-neutral-500">of daily goal</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-neutral-600">Contributed</span>
+                                <span class="font-semibold text-neutral-900">$37.50</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-neutral-600">Remaining</span>
+                                <span class="font-semibold text-primary-600">$12.50</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-neutral-600">Daily Goal</span>
+                                <span class="font-semibold text-neutral-900">$50.00</span>
+                            </div>
+                        </div>
+                        <button class="w-full mt-5 bg-primary-600 text-white py-3 rounded-large text-sm font-semibold hover:bg-primary-700 transition-all shadow-custom hover:shadow-custom-hover transform hover:-translate-y-0.5">
+                            Complete Today's Save
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-2xl p-6 border border-neutral-100 shadow-custom" data-aos="fade-up">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-heading font-bold text-neutral-900">Recent Transactions</h3>
+                        <button onclick="showPage('history')" class="text-sm text-primary-600 font-semibold hover:text-primary-700 flex items-center gap-1 transition-colors">
+                            View All
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-4 rounded-large bg-neutral-50 hover:bg-primary-50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                    <p class="text-xs text-neutral-500">Today · 9:00 AM</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-green-600">+$50.00</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-large bg-neutral-50 hover:bg-primary-50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="percent" class="w-5 h-5 text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-neutral-900">Interest Credit</p>
+                                    <p class="text-xs text-neutral-500">Yesterday · 12:00 AM</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-primary-600">+$2.45</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-large bg-neutral-50 hover:bg-primary-50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                    <p class="text-xs text-neutral-500">Oct 23 · 9:00 AM</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-green-600">+$50.00</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-large bg-neutral-50 hover:bg-primary-50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="arrow-up-right" class="w-5 h-5 text-red-500"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-neutral-900">Withdrawal</p>
+                                    <p class="text-xs text-neutral-500">Oct 20 · 3:15 PM</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-red-500">-$200.00</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ===================== SAVING HISTORY PAGE ===================== -->
+<div id="page-history" class="page">
+    <div class="flex" style="height: auto; min-height: 100vh;">
+        <!-- Sidebar Overlay -->
+        <div id="sidebar-overlay-2" class="sidebar-overlay" onclick="closeSidebar2()"></div>
+
+        <!-- Sidebar (same structure) -->
+        <aside id="sidebar-2" class="sidebar w-72 bg-white border-r border-neutral-100 flex flex-col" style="min-height: 100vh;">
+            <div class="p-6 border-b border-neutral-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-xl text-primary-900">Ajo</span>
+                </div>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-3 mb-3">Main Menu</p>
+                <button onclick="showPage('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Dashboard
+                </button>
+                <button onclick="showPage('history')" class="nav-item active-nav w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    Saving History
+                </button>
+                <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="target" class="w-5 h-5"></i>
+                    Goals
+                </button>
+                <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    Analytics
+                </button>
+                <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    Community
+                </button>
+                <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-3 mb-3 mt-6">Account</p>
+                <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    Settings
+                </button>
+                <button class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-large text-sm font-medium text-neutral-600 transition-all hover:bg-primary-50 hover:text-primary-600">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    Help & Support
+                </button>
+            </nav>
+            <div class="p-4 border-t border-neutral-100">
+                <div class="flex items-center gap-3 p-3 rounded-large hover:bg-neutral-50 cursor-pointer transition-colors">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-primary-100">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-neutral-900 truncate">Sarah Jenkins</p>
+                        <p class="text-xs text-neutral-500 truncate">sarah@example.com</p>
+                    </div>
+                    <button onclick="showPage('signin')" title="Sign Out">
+                        <i data-lucide="log-out" class="w-4 h-4 text-neutral-400 hover:text-red-500 transition-colors"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- History Main Content -->
+        <main class="flex-1 flex flex-col bg-neutral-50 overflow-x-hidden">
+            <!-- Top Bar -->
+            <header class="bg-white border-b border-neutral-100 px-4 sm:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar2()" class="lg:hidden p-2 rounded-large hover:bg-neutral-100 transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5 text-neutral-600"></i>
+                    </button>
+                    <div>
+                        <h1 class="font-heading font-bold text-xl text-neutral-900">Saving History</h1>
+                        <p class="text-xs text-neutral-500 hidden sm:block">All your contributions and transactions</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-large border border-neutral-200 text-sm font-medium text-neutral-600 hover:bg-neutral-50 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Export
+                    </button>
+                    <button class="relative p-2.5 rounded-large bg-neutral-50 hover:bg-neutral-100 transition-colors border border-neutral-200">
+                        <i data-lucide="bell" class="w-5 h-5 text-neutral-600"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-500 rounded-full"></span>
+                    </button>
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-primary-100 cursor-pointer">
+                </div>
+            </header>
+
+            <div class="p-4 sm:p-8 space-y-6">
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" data-aos="fade-up">
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom">
+                        <p class="text-xs text-neutral-500 mb-2">Total Saved</p>
+                        <p class="font-heading font-bold text-2xl text-neutral-900">$2,450</p>
+                        <p class="text-xs text-green-600 mt-1 flex items-center gap-1"><i data-lucide="arrow-up" class="w-3 h-3"></i> +$50 today</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom">
+                        <p class="text-xs text-neutral-500 mb-2">Total Withdrawn</p>
+                        <p class="font-heading font-bold text-2xl text-neutral-900">$400</p>
+                        <p class="text-xs text-neutral-400 mt-1">2 withdrawals</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom">
+                        <p class="text-xs text-neutral-500 mb-2">Interest Earned</p>
+                        <p class="font-heading font-bold text-2xl text-primary-600">$350</p>
+                        <p class="text-xs text-primary-400 mt-1">12% annual rate</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-neutral-100 shadow-custom">
+                        <p class="text-xs text-neutral-500 mb-2">Transactions</p>
+                        <p class="font-heading font-bold text-2xl text-neutral-900">49</p>
+                        <p class="text-xs text-neutral-400 mt-1">All time</p>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="bg-white rounded-2xl p-4 sm:p-6 border border-neutral-100 shadow-custom" data-aos="fade-up">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400"></i>
+                            <input type="text" placeholder="Search transactions..." class="input-field w-full pl-11 pr-4 py-3 rounded-large border border-neutral-200 bg-neutral-50 text-sm text-neutral-900 placeholder-neutral-400">
+                        </div>
+                        <div class="flex gap-3 flex-wrap">
+                            <select class="input-field px-4 py-3 rounded-large border border-neutral-200 bg-neutral-50 text-sm text-neutral-700 cursor-pointer">
+                                <option>All Types</option>
+                                <option>Contributions</option>
+                                <option>Withdrawals</option>
+                                <option>Interest</option>
+                            </select>
+                            <select class="input-field px-4 py-3 rounded-large border border-neutral-200 bg-neutral-50 text-sm text-neutral-700 cursor-pointer">
+                                <option>Last 30 days</option>
+                                <option>Last 3 months</option>
+                                <option>Last 6 months</option>
+                                <option>This year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Filter Chips -->
+                    <div class="flex gap-2 mt-4 flex-wrap">
+                        <button class="px-4 py-1.5 rounded-full bg-primary-600 text-white text-xs font-medium">All</button>
+                        <button class="px-4 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs font-medium hover:bg-primary-50 hover:text-primary-600 transition-colors">Contributions</button>
+                        <button class="px-4 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs font-medium hover:bg-primary-50 hover:text-primary-600 transition-colors">Withdrawals</button>
+                        <button class="px-4 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs font-medium hover:bg-primary-50 hover:text-primary-600 transition-colors">Interest</button>
+                    </div>
+                </div>
+
+                <!-- Transaction List -->
+                <div class="bg-white rounded-2xl border border-neutral-100 shadow-custom overflow-hidden" data-aos="fade-up">
+                    <div class="p-6 border-b border-neutral-100 flex items-center justify-between">
+                        <h3 class="font-heading font-bold text-neutral-900">Transaction History</h3>
+                        <span class="text-xs text-neutral-500 bg-neutral-100 px-3 py-1.5 rounded-full">49 records</span>
+                    </div>
+
+                    <!-- October 2023 -->
+                    <div class="p-6">
+                        <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-4">October 2023</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                        <p class="text-xs text-neutral-500">Oct 25, 2023 · 9:00 AM · Auto-debit</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-green-600">+$50.00</p>
+                                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Completed</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="percent" class="w-5 h-5 text-primary-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Interest Credit</p>
+                                        <p class="text-xs text-neutral-500">Oct 24, 2023 · 12:00 AM · Monthly</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-primary-600">+$2.45</p>
+                                    <span class="text-xs bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full">Credited</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                        <p class="text-xs text-neutral-500">Oct 23, 2023 · 9:00 AM · Auto-debit</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-green-600">+$50.00</p>
+                                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Completed</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                        <p class="text-xs text-neutral-500">Oct 22, 2023 · 9:00 AM · Auto-debit</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-green-600">+$50.00</p>
+                                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Completed</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-up-right" class="w-5 h-5 text-red-500"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Withdrawal</p>
+                                        <p class="text-xs text-neutral-500">Oct 20, 2023 · 3:15 PM · Bank Transfer</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-red-500">-$200.00</p>
+                                    <span class="text-xs bg-red-50 text-red-500 px-2 py-0.5 rounded-full">Withdrawn</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                        <p class="text-xs text-neutral-500">Oct 19, 2023 · 9:00 AM · Auto-debit</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-green-600">+$50.00</p>
+                                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Completed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- September 2023 -->
+                    <div class="px-6 pb-6">
+                        <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-4">September 2023</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="percent" class="w-5 h-5 text-primary-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Interest Credit</p>
+                                        <p class="text-xs text-neutral-500">Sep 30, 2023 · 12:00 AM · Monthly</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-primary-600">+$1.98</p>
+                                    <span class="text-xs bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full">Credited</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-up-right" class="w-5 h-5 text-red-500"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Withdrawal</p>
+                                        <p class="text-xs text-neutral-500">Sep 15, 2023 · 11:30 AM · Bank Transfer</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-red-500">-$200.00</p>
+                                    <span class="text-xs bg-red-50 text-red-500 px-2 py-0.5 rounded-full">Withdrawn</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-large hover:bg-neutral-50 transition-colors cursor-pointer">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                        <i data-lucide="arrow-down-left" class="w-5 h-5 text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-sm text-neutral-900">Daily Contribution</p>
+                                        <p class="text-xs text-neutral-500">Sep 01, 2023 · 9:00 AM · Auto-debit</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-green-600">+$50.00</p>
+                                    <span class="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Completed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Load More -->
+                    <div class="px-6 pb-6">
+                        <button class="w-full py-3.5 rounded-large border-2 border-dashed border-neutral-200 text-sm font-medium text-neutral-500 hover:border-primary-300 hover:text-primary-600 hover:bg-primary-50 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            Load More Transactions
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Page Navigation
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => {
+            p.classList.remove('active');
+        });
+        const target = document.getElementById('page-' + pageId);
+        if (target) {
+            target.classList.add('active');
+            window.scrollTo(0, 0);
+            setTimeout(() => {
+                lucide.createIcons();
+                AOS.refresh();
+                if (pageId === 'dashboard') initCharts();
+            }, 50);
+        }
+    }
+
+    function handleSignin(e) {
+        e.preventDefault();
+        showPage('dashboard');
+    }
+
+    function handleSignup(e) {
+        e.preventDefault();
+        showPage('dashboard');
+    }
+
+    function togglePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            input.type = 'password';
+            icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('open');
+    }
+    function toggleSidebar2() {
+        document.getElementById('sidebar-2').classList.toggle('open');
+        document.getElementById('sidebar-overlay-2').classList.toggle('open');
+    }
+    function closeSidebar2() {
+        document.getElementById('sidebar-2').classList.remove('open');
+        document.getElementById('sidebar-overlay-2').classList.remove('open');
+    }
+
+    function setActiveNav(btn) {
+        btn.closest('nav').querySelectorAll('.nav-item').forEach(item => item.classList.remove('active-nav'));
+        btn.classList.add('active-nav');
+    }
+
+    let chartsInitialized = false;
+    function initCharts() {
+        if (chartsInitialized) return;
+        chartsInitialized = true;
+
+        // Savings Line Chart
+        const ctx = document.getElementById('savingsChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Savings',
+                        data: [300, 600, 900, 1200, 1800, 2450],
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124, 58, 237, 0.08)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#7c3aed',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#4c1d95',
+                            titleColor: '#ede9fe',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: ctx => ' $' + ctx.raw.toLocaleString()
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#a3a3a3', font: { size: 12 } }
+                        },
+                        y: {
+                            grid: { color: '#f5f5f5' },
+                            ticks: {
+                                color: '#a3a3a3',
+                                font: { size: 12 },
+                                callback: v => '$' + v.toLocaleString()
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Donut Progress Chart
+        const ctx2 = document.getElementById('progressChart');
+        if (ctx2) {
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: ['#7c3aed', '#ede9fe'],
+                        borderWidth: 0,
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '78%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                }
+            });
+        }
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+        AOS.init({ once: true, offset: 40, duration: 700, easing: 'ease-out-cubic' });
+    });
+</script>
+</body>
+</html>
